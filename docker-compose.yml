@@ -1,0 +1,85 @@
+services:
+  postgres-ngnwatch:
+    image: postgres:15
+    container_name: ngnwatch-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nairawatch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nairawatch123}
+      POSTGRES_DB: ${POSTGRES_DB:-currencywatch}          # ← CHANGED default
+    ports:
+      - "5433:5432"
+    volumes:
+      - ngnwatch_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]   # ← CHANGED
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:                                                 # ← FIXED indentation (2 spaces)
+    image: dpage/pgadmin4
+    container_name: ngnwatch-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@nairawatch.ng
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres-ngnwatch
+
+  postgres-airflow:
+    image: postgres:15
+    container_name: airflow-metadata-db
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  airflow:
+    build: .
+    image: ngnwatch-airflow:latest                         # ← CHANGED own image name
+    container_name: ngnwatch-airflow
+    depends_on:
+      postgres-airflow:
+        condition: service_healthy
+      postgres-ngnwatch:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__FERNET_KEY: '46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwm3A6U8UHs='
+      AIRFLOW__WEBSERVER__SECRET_KEY: 'nairawatch-secret'
+      DB_HOST: postgres-ngnwatch
+      DB_NAME: ${POSTGRES_DB:-currencywatch}               # ← CHANGED default
+      DB_USER: ${POSTGRES_USER:-nairawatch}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-nairawatch123}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./scripts:/opt/airflow/scripts
+      - ./data:/opt/airflow/data
+      - ./logs:/opt/airflow/logs
+    command: >
+      bash -c "airflow db migrate &&
+      (airflow users create --username admin --password admin --firstname Naira --lastname Watch --role Admin --email admin@nairawatch.ng || true) &&
+      (airflow scheduler &) &&
+      exec airflow webserver"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]   # ← RESTORED
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  ngnwatch_data:
+  airflow_data:

@@ -1,0 +1,10 @@
+.env
+data/bronze/*
+data/processed/*
+!data/bronze/.gitkeep
+!data/processed/.gitkeep
+logs/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
