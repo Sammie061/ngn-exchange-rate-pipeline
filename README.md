@@ -116,3 +116,6 @@ Defined in `schema.sql`, which runs automatically the first time the database st
 ## Data source
 
 Exchange rates provided by [ExchangeRate-API](https://www.exchangerate-api.com) [confirm this is the API you call, and list any others]. Used for educational purposes. Not financial advice.
+## Data folders
+
+The files in `data/bronze/` (raw data) and `data/processed/` (cleaned Parquet files) are not committed to GitHub. The pipeline generates them when it runs, so after cloning, start the containers and trigger the DAG in Airflow to create your own data.
