@@ -2,6 +2,18 @@
 
 An automated daily pipeline that collects foreign exchange rates, cleans them, and stores them in PostgreSQL so changes in the Nigerian Naira (NGN) can be analysed with SQL.
 
+## Data folders
+
+This project follows the medallion architecture:
+
+| Layer | Folder | Contents |
+|---|---|---|
+| Bronze | `data/bronze/` | Raw JSON from the exchange rate APIs |
+| Silver | `data/silver/` | Cleaned and enriched Parquet data |
+| Gold | `data/gold/` | Daily rate changes and monthly summaries |
+
+The data files are not committed to GitHub. Each folder holds only a `.gitkeep` file to preserve the structure. After cloning, start the containers and trigger the DAG in Airflow to generate the data.
+
 **Stack:** Apache Airflow 2.10 · PySpark 3.5 · PostgreSQL 15 · Docker Compose · Python 3.11
 
 ![Architecture](docs/images/architecture.png)
@@ -118,4 +130,3 @@ Defined in `schema.sql`, which runs automatically the first time the database st
 Exchange rates provided by [ExchangeRate-API](https://www.exchangerate-api.com) [confirm this is the API you call, and list any others]. Used for educational purposes. Not financial advice.
 ## Data folders
 
-The files in `data/bronze/` (raw data) and `data/processed/` (cleaned Parquet files) are not committed to GitHub. The pipeline generates them when it runs, so after cloning, start the containers and trigger the DAG in Airflow to create your own data.
