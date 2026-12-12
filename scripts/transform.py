@@ -13,7 +13,7 @@ from pyspark.sql.types import MapType, StringType, DoubleType
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 BRONZE_DIR = BASE_DIR / "data" / "bronze"
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
+PROCESSED_DIR = BASE_DIR / "data" / "silver"
 PROCESSED_PARQUET = PROCESSED_DIR / "fx_rates.parquet"
 
 TARGET_CURRENCIES = ["NGN", "USD", "EUR", "GBP", "CAD", "JPY", "CHF", "AUD", "CNY", "INR"]

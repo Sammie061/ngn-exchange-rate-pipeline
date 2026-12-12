@@ -28,7 +28,7 @@ TICKERS = SYMBOLS
 
 # --- Folders (these paths are INSIDE the container) -----------------------
 BRONZE_DIR = os.getenv("BRONZE_DIR", "data/bronze")
-CLEAN_DATA_DIR = os.getenv("CLEAN_DATA_DIR", "data/processed")
+CLEAN_DATA_DIR = os.getenv("CLEAN_DATA_DIR", "data/silver")
 
 # --- PostgreSQL (the host name "postgres-currencywatch" is the service name in docker-compose)
 DB_HOST = os.getenv("DB_HOST", "postgres-currencywatch")

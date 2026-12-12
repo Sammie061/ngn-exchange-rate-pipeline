@@ -19,7 +19,7 @@ from config import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-PROCESSED_DIR = BASE_DIR / "data" / "processed"
+PROCESSED_DIR = BASE_DIR / "data" / "silver"
 
 CREATE_SQL = """
 CREATE TABLE IF NOT EXISTS naira_rates (

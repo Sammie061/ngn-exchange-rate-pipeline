@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, count, sum as spark_sum, when, max as spark_max, min as spark_min
 
-CLEAN_DIR = "/opt/airflow/data/processed"
+CLEAN_DIR = "/opt/airflow/data/silver"
 
 # --- Rules for NairaWatch ---
 EXPECTED_COLUMNS = [

@@ -25,7 +25,7 @@ SCRIPTS_DIR = "/opt/airflow/scripts"
 with DAG(
     dag_id="ngnwatch_pipeline",
     default_args=default_args,
-    max_active_runs=1, 
+    
     description="Daily pipeline: Fetch USD/NGN, EUR/NGN, GBP/NGN -> Clean -> Validate -> Load to Postgres",
     schedule_interval="@daily",  # Runs once a day, change to "@hourly" if you want hourly
     start_date=datetime(2026, 12, 5),  # Start date for the DAG    
@@ -57,6 +57,10 @@ with DAG(
         task_id="load",
         bash_command=f"python {SCRIPTS_DIR}/load.py",
     )
-
+        # 5. GOLD - Silver Parquet -> summaries in data/gold
+    gold_task = BashOperator(
+        task_id="gold",
+        bash_command=f"python {SCRIPTS_DIR}/gold.py",
+    )
     # --- Order ---
-    extract_task >> transform_task >> validate_task >> load_task
+    extract_task >> transform_task >> validate_task >> load_task >> gold_task

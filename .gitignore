@@ -1,8 +1,10 @@
 .env
 data/bronze/*
-data/processed/*
+data/silver/*
+data/gold/*
 !data/bronze/.gitkeep
-!data/processed/.gitkeep
+!data/silver/.gitkeep
+!data/gold/.gitkeep
 logs/
 __pycache__/
 *.pyc
