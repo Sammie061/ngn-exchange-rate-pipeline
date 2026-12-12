@@ -5,19 +5,19 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nairawatch}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nairawatch123}
-      POSTGRES_DB: ${POSTGRES_DB:-currencywatch}          # ← CHANGED default
+      POSTGRES_DB: ${POSTGRES_DB:-currencywatch}         
     ports:
       - "5433:5432"
     volumes:
       - ngnwatch_data:/var/lib/postgresql/data
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]   # ← CHANGED
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]   
       interval: 5s
       timeout: 5s
       retries: 5
 
-  pgadmin:                                                 # ← FIXED indentation (2 spaces)
+  pgadmin:                                                
     image: dpage/pgadmin4
     container_name: ngnwatch-pgadmin
     environment:
@@ -45,7 +45,7 @@ services:
 
   airflow:
     build: .
-    image: ngnwatch-airflow:latest                         # ← CHANGED own image name
+    image: ngnwatch-airflow:latest                       
     container_name: ngnwatch-airflow
     depends_on:
       postgres-airflow:
@@ -59,7 +59,7 @@ services:
       AIRFLOW__CORE__FERNET_KEY: '46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwm3A6U8UHs='
       AIRFLOW__WEBSERVER__SECRET_KEY: 'nairawatch-secret'
       DB_HOST: postgres-ngnwatch
-      DB_NAME: ${POSTGRES_DB:-currencywatch}               # ← CHANGED default
+      DB_NAME: ${POSTGRES_DB:-currencywatch}              
       DB_USER: ${POSTGRES_USER:-nairawatch}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-nairawatch123}
     ports:
@@ -75,7 +75,7 @@ services:
       (airflow scheduler &) &&
       exec airflow webserver"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]   # ← RESTORED
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]   
       interval: 10s
       timeout: 10s
       retries: 10
